@@ -11,7 +11,7 @@ export interface KnowledgeArea {
   unlocks: string[];
 }
 
-export type ExitKind = "normal" | "secret" | "keyhole";
+export type ExitKind = "normal" | "secret" | "keyhole" | "special-stage";
 
 export interface KnowledgeExit {
   kind: ExitKind;

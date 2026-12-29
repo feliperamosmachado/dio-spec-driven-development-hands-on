@@ -1,6 +1,6 @@
 # Issue tracker: GitHub
 
-Issues and specs for this project live as **GitHub Issues** on `thpoiani/dio-spec-driven-development-hands-on` (repo público — os alunos enxergam specs, tickets e PRs). Use the `gh` CLI for all operations.
+Issues and specs for this project live as **GitHub Issues** on `feliperamosmachado/dio-spec-driven-development-hands-on` (repo público — os alunos enxergam specs, tickets e PRs). Use the `gh` CLI for all operations.
 
 ## Conventions
 

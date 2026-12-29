@@ -1,4 +1,4 @@
-import { Module } from "@nestjs/common";
+import { type DynamicModule, Module } from "@nestjs/common";
 import { EventBusModule } from "./application/event-bus/event-bus.module.js";
 import { ProfilerModule } from "./application/profiler/profiler.module.js";
 import { AdvisorModule } from "./application/advisor/advisor.module.js";
@@ -10,4 +10,15 @@ import { AdvisorModule } from "./application/advisor/advisor.module.js";
 @Module({
   imports: [EventBusModule, ProfilerModule, AdvisorModule],
 })
-export class AppModule {}
+export class AppModule {
+  static forGame(gameSlug: string): DynamicModule {
+    return {
+      module: AppModule,
+      imports: [
+        EventBusModule,
+        ProfilerModule.forGame(gameSlug),
+        AdvisorModule.forGame(gameSlug),
+      ],
+    };
+  }
+}

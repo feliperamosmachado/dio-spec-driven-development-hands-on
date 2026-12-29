@@ -24,6 +24,7 @@ const argValue = (key: string, fallback: string): string => {
     : found.split("=").slice(1).join("=");
 };
 
+const gameSlug = argValue("game", process.env.GAME_SLUG ?? "super-mario-world");
 const fitaNome = argValue("fita", "casual");
 const speed = Number(argValue("speed", "1"));
 
@@ -31,7 +32,7 @@ async function demo(): Promise<void> {
   startBroker();
   await waitForBroker();
 
-  const app = await NestFactory.createMicroservice(AppModule, {
+  const app = await NestFactory.createMicroservice(AppModule.forGame(gameSlug), {
     ...MQTT_SERVER_OPTIONS,
     logger: false,
   });
@@ -40,13 +41,19 @@ async function demo(): Promise<void> {
   const bus = app.get(EventBusService);
   attachConsole(bus, (line) => console.log(line));
 
+  const fitaRelativePath =
+    gameSlug === "super-mario-world"
+      ? `./fitas/${fitaNome}.json`
+      : `./fitas/${gameSlug}/${fitaNome}.json`;
   const json = readFileSync(
-    new URL(`./fitas/${fitaNome}.json`, import.meta.url),
+    new URL(fitaRelativePath, import.meta.url),
     "utf8",
   );
   const fita = parseFita(json);
 
-  console.log(`▶ Game Copilot — fita "${fitaNome}" (speed ${speed}x)\n`);
+  console.log(
+    `▶ Game Copilot (${gameSlug}) — fita "${fitaNome}" (speed ${speed}x)\n`,
+  );
   const observer: ChildProcess = await startMqttxObserver();
   try {
     await runPlaythrough(fita, bus, { speed });

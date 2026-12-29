@@ -13,7 +13,7 @@ export const GAME_TOPIC = {
 
 export type GameTopic = (typeof GAME_TOPIC)[keyof typeof GAME_TOPIC];
 
-export type AreaId =
+export type SmwAreaId =
   | "yoshis-island"
   | "donut-plains"
   | "forest-of-illusion"
@@ -21,7 +21,9 @@ export type AreaId =
   | "valley-of-bowser"
   | "star-road";
 
-export type ExitKind = "normal" | "secret" | "keyhole";
+export type AreaId = SmwAreaId | (string & {});
+
+export type ExitKind = "normal" | "secret" | "keyhole" | "special-stage";
 
 export type PlayerProfile = "casual" | "completionist" | "speedrunner";
 

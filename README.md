@@ -26,6 +26,14 @@ Uma fita específica, acelerada (o recomendado para ver o loop do casual na Fore
 npm run demo -- fita=casual speed=2
 ```
 
+Para rodar a demo com o segundo jogo (**Sonic the Hedgehog**):
+
+```bash
+npm run demo -- --game=sonic-the-hedgehog --fita=casual --speed=2
+npm run demo -- --game=sonic-the-hedgehog --fita=completionist --speed=2
+npm run demo -- --game=sonic-the-hedgehog --fita=speedrunner --speed=2
+```
+
 O broker também pode ser controlado à parte:
 
 ```bash
@@ -96,6 +104,23 @@ src/
 
 O transporte in-memory (`@nestjs/event-emitter`) foi removido; os testes usam um double síncrono do contrato em `tests/helpers/`.
 
+## Segundo jogo: Sonic the Hedgehog (1991)
+
+O Game Copilot foi evoluído para suportar **Sonic the Hedgehog (1991)** em `openwiki/sonic-the-hedgehog/` ao lado do **Super Mario World**, sem duplicar o motor de regras.
+
+### Decisões da Spec ([docs/specs/sonic-1991.md](./docs/specs/sonic-1991.md))
+- **Escopo do MVP**: 3 Zonas iniciais (`green-hill-zone`, `marble-zone`, `spring-yard-zone`), cada uma com Atos 1, 2 e 3 + Boss do Dr. Eggman.
+- **Perfis**:
+  - `speedrunner`: mediana < 45s e sem entradas em Special Stage.
+  - `completionist`: 2+ entradas em Special Stage (`exit: "special-stage"`) ou 4+ coletas.
+  - `casual`: ritmo normal, sem foco em Special Stages.
+- **Recomendações**: prioridade para Shield ao engajar o Dr. Eggman no Ato 3, dica de 50+ Rings para Special Stage (Chaos Emerald) no perfil `completionist`, e próxima Zona na ordem.
+- **Fora do escopo (Non-goals)**: Zonas após Spring Yard (Labyrinth, Star Light, Scrap Brain, Final Zone), contagem em tempo real de Rings/vidas/pontos e adaptação do `WorldAdvisor` em Python.
+
+### Como o motor separa o comum do específico ([ADR-0003](./docs/adr/0003-multi-game-strategy.md))
+- **Comum (Motor)**: `EventBusService`/`MqttEventBus`, `KnowledgeLoader`, `PlayerProfilerService`, `ProgressionAdvisorService`, `PlaythroughRunner` e `ConsoleUI`.
+- **Específico de cada jogo**: interface `GameStrategy` (`src/domain/game/game-strategy.ts`) implementada por `SuperMarioWorldStrategy` e `SonicTheHedgehogStrategy`, selecionada via `AppModule.forGame(gameSlug)` / `GAME_SLUG` / `--game=`.
+
 ## Documentação
 
 | Documento | Conteúdo |
@@ -104,6 +129,8 @@ O transporte in-memory (`@nestjs/event-emitter`) foi removido; os testes usam um
 | [ARCHITECTURE.md](./ARCHITECTURE.md) | Arquitetura, componentes, contratos (eventos, perfis), fitas de demo |
 | [GLOSSARY.md](./GLOSSARY.md) | Vocabulário canônico e lista de *Avoid* (naming) |
 | [ADR-0001](./docs/adr/0001-mqtt-emqx.md) | Decisão do transporte MQTT/EMQX |
+| [ADR-0003](./docs/adr/0003-multi-game-strategy.md) | Separação do motor de regras por jogo (`GameStrategy`) |
+| [Spec do Sonic](./docs/specs/sonic-1991.md) | Spec do segundo jogo (Sonic the Hedgehog 1991) |
 | [slides/outline.md](./slides/outline.md) | Esqueleto da apresentação (skill dio-slides) |
 | [AGENTS.md](./AGENTS.md) | Guia para sessões de agente: estado, fluxo, decisões vinculantes |
 

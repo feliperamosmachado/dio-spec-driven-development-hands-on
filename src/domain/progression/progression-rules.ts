@@ -19,6 +19,7 @@ export interface PlayerWorldState {
 export function emptyWorldState(
   sessionId: string,
   profile: PlayerProfile,
+  initialArea = "yoshis-island",
 ): PlayerWorldState {
   return {
     sessionId,
@@ -26,7 +27,7 @@ export function emptyWorldState(
     completedLevels: [],
     secretExitsTaken: [],
     bossesDefeated: [],
-    currentArea: "yoshis-island",
+    currentArea: initialArea,
   };
 }
 

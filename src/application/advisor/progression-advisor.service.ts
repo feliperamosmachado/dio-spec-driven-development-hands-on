@@ -1,4 +1,4 @@
-import { Inject, Injectable } from "@nestjs/common";
+import { Inject, Injectable, Optional } from "@nestjs/common";
 import {
   GAME_TOPIC,
   type PlayerProfile,
@@ -6,9 +6,7 @@ import {
 import { EventBusService } from "../event-bus/event-bus.service.js";
 import {
   emptyWorldState,
-  nextGoalArea,
   observeWorld,
-  progressionRecommendation,
   type PlayerWorldState,
   type ProgressionRecommendation,
 } from "../../domain/progression/progression-rules.js";
@@ -16,6 +14,11 @@ import {
   KNOWLEDGE_INDEX,
   type KnowledgeIndex,
 } from "../../domain/knowledge/knowledge-index.js";
+import {
+  GAME_STRATEGY,
+  type GameStrategy,
+} from "../../domain/game/game-strategy.js";
+import { SuperMarioWorldStrategy } from "../../domain/game/super-mario-world.strategy.js";
 
 /**
  * Assina a telemetria e o perfil, consulta o `KnowledgeIndex` (in-memory,
@@ -30,6 +33,9 @@ export class ProgressionAdvisorService {
   constructor(
     @Inject(EventBusService) private readonly bus: EventBusService,
     @Inject(KNOWLEDGE_INDEX) private readonly index: KnowledgeIndex,
+    @Optional()
+    @Inject(GAME_STRATEGY)
+    private readonly strategy: GameStrategy = new SuperMarioWorldStrategy(),
   ) {
     this.bus.subscribe(GAME_TOPIC.areaEntered, (e) => this.onTelemetry(e));
     this.bus.subscribe(GAME_TOPIC.levelStarted, (e) => this.onTelemetry(e));
@@ -42,7 +48,7 @@ export class ProgressionAdvisorService {
   private stateOf(sessionId: string): PlayerWorldState {
     let state = this.states.get(sessionId);
     if (state === undefined) {
-      state = emptyWorldState(sessionId, "casual");
+      state = emptyWorldState(sessionId, "casual", this.strategy.initialArea);
       this.states.set(sessionId, state);
     }
     return state;
@@ -69,7 +75,7 @@ export class ProgressionAdvisorService {
     this.states.set(event.sessionId, next);
     this.publishIfNew(
       next,
-      progressionRecommendation(this.index, next),
+      this.strategy.recommend(this.index, next),
       event.ts,
     );
   }
@@ -84,7 +90,7 @@ export class ProgressionAdvisorService {
     this.states.set(event.sessionId, updated);
     this.publishIfNew(
       updated,
-      progressionRecommendation(this.index, updated),
+      this.strategy.recommend(this.index, updated),
       event.ts,
     );
   }
@@ -112,4 +118,4 @@ export class ProgressionAdvisorService {
   }
 }
 
-export { nextGoalArea };
+export { nextGoalArea } from "../../domain/progression/progression-rules.js";
